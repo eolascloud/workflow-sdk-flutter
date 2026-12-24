@@ -132,13 +132,13 @@ class VoiceSession {
         final data = decodeBase64(message['payload_b64']);
         if (data.isNotEmpty) {
           final compact = message['audio_format'] == 'mulaw';
-          _emit(VoiceAudio(compact ? decodeMulaw16k(data) : data, sampleRate: compact ? 24000 : message['sample_rate'] as int? ?? 24000));
+          _emit(VoiceAudio(compact ? decodeMulaw16k(data) : data, sampleRate: compact ? 24000 : asSampleRate(message['sample_rate'], 24000)));
         }
       case 'node_transcript':
         final said = message['payload'];
         if (said is Map<String, dynamic>) {
           final turn = TranscriptTurn(
-            index: said['index'] as int? ?? _transcript.length,
+            index: asInt(said['index'], _transcript.length),
             fromUser: said['speaker'] == 'user',
             text: asText(said['transcript']),
             delta: asText(said['delta']),

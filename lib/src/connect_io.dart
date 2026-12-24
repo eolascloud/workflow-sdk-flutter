@@ -15,6 +15,8 @@ Future<WebSocketChannel> openSocket(Uri uri, Duration timeout) async {
   } on WebSocketException catch (error) {
     throw EolasException(_reasons[error.httpStatusCode] ?? 'Eolas did not accept the connection.',
         httpStatus: error.httpStatusCode == 101 ? null : error.httpStatusCode);
+  } on HttpException catch (error) {
+    throw EolasException('Could not reach Eolas: ${error.message}'); // Its text has the URL, with the token.
   } on IOException catch (error) {
     throw EolasException('Could not reach Eolas: $error');
   }

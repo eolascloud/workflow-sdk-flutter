@@ -83,7 +83,7 @@ With such a token, people see and control only the runs they start. They do choo
 
 ### People who aren't signed in
 
-Let your server choose the inputs, and give the app access to that one run. Make it with `visitorAccess()` of the PHP SDK, or `visitor_access()` of the Rust SDK. Nobody can read or change the inputs, or start another run:
+Let your server choose the inputs, and give the app access to that one run. Make it with `visitorAccess()` of the [JavaScript](https://github.com/eolascloud/workflow-sdk-js) or PHP SDK, or `visitor_access()` of the Rust SDK. Nobody can read or change the inputs, or start another run:
 
 ```dart
 final answer = await http.post(Uri.parse('https://example.com/start-chat'));
@@ -233,6 +233,7 @@ Browsers don't say why a connection was refused, so on the web `httpStatus` is `
 - **Lost connections.** Phones lose them often. `run.events` then ends and `run.done` throws `EolasConnectionLost`. The next `client.run()` connects again by itself. A run can't be followed again from a new connection, so have the workflow save its result if you can't afford to lose it.
 - **Flutter web:** if the Workflow SDK node has a list of allowed origins, add your site's.
 - **Tokens** work once, for one hour at most.
+- **Treat outputs as untrusted.** An agent's text can contain whatever somebody asked it to write: escape it before you put it in a web page. The same goes for the name of a file the workflow shows, so don't use it as a path.
 - **Limits:** about 60 new connections a minute from one IP address, and 4 MB for one message to Eolas, which is a recording or a set of files of about 3 MB. How many runs work at the same time depends on [your plan](https://eolas.cloud/docs/plans).
 
 ## Example

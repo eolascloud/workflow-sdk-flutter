@@ -1,8 +1,10 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
 import 'exceptions.dart';
+import 'models.dart';
 import 'token.dart';
 
 /// What Eolas answers when a webhook started a run.
@@ -29,10 +31,11 @@ Future<WebhookReceipt> triggerWebhook(String url, Map<String, Object?> inputs,
     Map<String, String> headers = const {},
     Duration timeout = const Duration(seconds: 15),
     http.Client? client}) async {
-  final uri = Uri.parse(url);
-  if (!uri.isScheme('https') && !uri.isScheme('http')) {
-    throw ArgumentError.value(url, 'url', 'Must start with https://');
+  var uri = Uri.tryParse(url.trim());
+  if (uri == null || !(uri.isScheme('https') || uri.isScheme('http')) || uri.host.isEmpty || uri.port > 65535) {
+    throw ArgumentError('The url must look like https://api.eolas.cloud/api/webhook/<token>'); // Without the password.
   }
+  if (isEolasCloud(uri)) uri = uri.replace(scheme: 'https');
   final body = utf8.encode(jsonEncode(inputs));
   final sender = client ?? http.Client();
   final http.Response response;
@@ -44,6 +47,10 @@ Future<WebhookReceipt> triggerWebhook(String url, Map<String, Object?> inputs,
     }).timeout(timeout);
   } on http.ClientException catch (error) {
     throw EolasException('Could not reach the webhook: ${error.message}');
+  } on TimeoutException {
+    throw const EolasException('The webhook did not answer in time.');
+  } on Exception catch (error) {
+    throw EolasException('Could not reach the webhook: $error'); // For instance a certificate that is not valid.
   } finally {
     if (client == null) sender.close();
   }
@@ -59,8 +66,8 @@ Future<WebhookReceipt> triggerWebhook(String url, Map<String, Object?> inputs,
   }
   return WebhookReceipt(
     status: '${json['status'] ?? ''}',
-    runId: json['run_id'] as int? ?? 0,
-    workflowId: json['workflow_id'] as int? ?? 0,
+    runId: asInt(json['run_id'], 0),
+    workflowId: asInt(json['workflow_id'], 0),
   );
 }
 

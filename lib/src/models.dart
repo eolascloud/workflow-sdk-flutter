@@ -4,11 +4,11 @@ import 'dart:convert';
 class WorkflowInfo {
   /// Reads what Eolas says when a connection opens.
   WorkflowInfo.fromJson(Map<String, dynamic> json)
-      : workflowId = json['workflow_id'] as int? ?? 0,
-        title = json['workflow_title'] as String? ?? '',
+      : workflowId = asInt(json['workflow_id'], 0),
+        title = asText(json['workflow_title']),
         inputs = [
-          for (final field in json['input_schema'] as List<dynamic>? ?? const [])
-            if (field is Map<String, dynamic>) InputField.fromJson(field),
+          if (json['input_schema'] case final List<dynamic> fields)
+            for (final field in fields.whereType<Map<String, dynamic>>()) InputField.fromJson(field),
         ];
 
   /// The workflow's number.
@@ -148,3 +148,12 @@ class TranscriptTurn {
 
 /// An output as text: Eolas sends text, but never trust that a value is.
 String asText(Object? value) => value is String ? value : (value == null ? '' : jsonEncode(value));
+
+/// A whole number, or [otherwise] when Eolas sent something else.
+int asInt(Object? value, int otherwise) => value is num && value.isFinite ? value.toInt() : otherwise;
+
+/// A sample rate a player can work with, or [usual] when it can't be right.
+int asSampleRate(Object? value, int usual) {
+  final rate = asInt(value, usual);
+  return rate >= 4000 && rate <= 192000 ? rate : usual;
+}

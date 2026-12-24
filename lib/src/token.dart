@@ -21,5 +21,8 @@ String createAccessToken(String publicToken, String secret,
   return allRuns ? '$expiry.$signature' : '$expiry.own.$signature';
 }
 
+/// Whether [uri] is on eolas.cloud, where every connection is encrypted.
+bool isEolasCloud(Uri uri) => uri.host == 'eolas.cloud' || uri.host.endsWith('.eolas.cloud');
+
 /// HMAC-SHA256 as hexadecimal text.
 String hmacHex(String secret, List<int> message) => Hmac(sha256, utf8.encode(secret)).convert(message).toString();

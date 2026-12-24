@@ -72,11 +72,12 @@ class EolasWorkflowClient {
         parts.length < 3 ||
         parts[parts.length - 2] != 'wf-external' ||
         parts[parts.length - 3] != 'api') {
-      throw ArgumentError.value(url, 'url', 'Must look like wss://api.eolas.cloud/api/wf-external/<public token>');
+      // Without the URL: it could be a webhook's, which is a password.
+      throw ArgumentError('The url must look like wss://api.eolas.cloud/api/wf-external/<public token>');
     }
     // eolas.cloud is always encrypted.
     return Uri(
-        scheme: uri.host.endsWith('.eolas.cloud') ? 'wss' : scheme,
+        scheme: isEolasCloud(uri) ? 'wss' : scheme,
         host: uri.host,
         port: uri.hasPort ? uri.port : null,
         pathSegments: parts);
@@ -139,18 +140,17 @@ class EolasWorkflowClient {
 
     channel.stream.listen((data) {
       if (_channel != channel || data is! String) return;
-      final Object? message;
       try {
-        message = jsonDecode(data);
-      } on FormatException {
-        return;
-      }
-      if (message is! Map<String, dynamic>) return;
-      if (message['type'] == 'connected') {
-        final info = _info = WorkflowInfo.fromJson(message);
-        if (!hello.isCompleted) hello.complete(info);
-      } else if (_info != null) {
-        _handle(message);
+        final Object? message = jsonDecode(data);
+        if (message is! Map<String, dynamic>) return;
+        if (message['type'] == 'connected') {
+          final info = _info = WorkflowInfo.fromJson(message);
+          if (!hello.isCompleted) hello.complete(info);
+        } else if (_info != null) {
+          _handle(message);
+        }
+      } on Object {
+        // A message that makes no sense is skipped. An error here would stop a whole server.
       }
     }, onError: (_) => ended(), onDone: ended);
     return hello.future.timeout(timeout, onTimeout: () {
@@ -360,9 +360,9 @@ class WorkflowRun {
             autoPlay: message['auto_play'] != false, requireConfirmation: message['require_confirmation'] == true));
       case 'node_event' when message['stream'] == 'audio' && message['node_type'] == 'tts':
         _emit(SpeechAudio(key, decodeBase64(message['payload_b64']),
-            sampleRate: message['sample_rate'] as int? ?? 22050,
+            sampleRate: asSampleRate(message['sample_rate'], 22050),
             format: asText(message['audio_format'] ?? 'raw'),
-            sequence: message['seq'] as int? ?? 0));
+            sequence: asInt(message['seq'], 0)));
       case 'node_text_chunk':
         _emit(TextChunk(key, asText(message['delta'])));
       case 'node_file_preview':

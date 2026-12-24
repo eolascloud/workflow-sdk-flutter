@@ -118,6 +118,50 @@ void main() {
     expect(() => triggerWebhook('file:///etc/passwd', {}), throwsArgumentError);
   });
 
+  test('odd messages do no harm', () async {
+    final client = connectTo(await eolas((message, send) {
+      if (message['type'] != 'run') return;
+      send({'type': 'run_started', 'run_id': 9});
+      send({'type': 'node_realtime_speech', 'run_id': 9, 'node_key': 'call'});
+      for (final odd in [null, -1, 1.5, 1 << 40, 'x', <Object>[], {'a': 1}]) {
+        send({'type': 'connected', 'workflow_id': 5, 'workflow_title': odd, 'input_schema': odd});
+        send({
+          'type': 'node_event', 'run_id': 9, 'node_key': 'say', 'node_type': 'tts', 'stream': 'audio', //
+          'sample_rate': odd, 'seq': odd, 'audio_format': odd, 'payload_b64': odd
+        });
+        send({
+          'type': 'node_transcript', 'run_id': 9, 'node_key': 'call', //
+          'payload': {'index': odd, 'speaker': odd, 'transcript': odd}
+        });
+      }
+      send({
+        'type': 'workflow_completed', 'run_id': 9, //
+        'outputs': {'a': 'fine'}
+      });
+    }));
+    final run = await client.run();
+    final events = await run.events.toList();
+    expect(events.whereType<SpeechAudio>().map((event) => event.sampleRate), List.filled(7, 22050));
+    expect(events.whereType<VoiceTranscript>(), hasLength(7));
+    expect((await run.done).outputs, {'a': 'fine'});
+  });
+
+  test('never shows a token or a webhook URL', () async {
+    final server = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+    addTearDown(server.close);
+    server.listen((socket) => socket.listen((_) => socket.add(utf8.encode('not HTTP at all\r\n\r\n'))));
+    final client = EolasWorkflowClient(url: 'ws://127.0.0.1:${server.port}/api/wf-external/public', accessToken: 'PASSWORD');
+    await expectLater(client.connect(), throwsA(isA<EolasException>().having((e) => '$e', 'text', isNot(contains('PASSWORD')))));
+    for (final url in ['http://127.0.0.1:${server.port}/PASSWORD', 'http://127.0.0.1:1/PASSWORD']) {
+      await expectLater(triggerWebhook(url, {}), throwsA(isA<EolasException>().having((e) => '$e', 'text', isNot(contains('PASSWORD')))));
+    }
+    for (final url in ['ftp://x/PASSWORD', 'https:///PASSWORD', 'https://[/PASSWORD', 'https://x:99999/PASSWORD', 'PASSWORD']) {
+      final safe = throwsA(isA<ArgumentError>().having((e) => '$e', 'text', isNot(contains('PASSWORD'))));
+      await expectLater(triggerWebhook(url, {}), safe);
+      expect(() => EolasWorkflowClient(url: url, secret: 'x'), safe);
+    }
+  });
+
   test('signs tokens and webhooks', () {
     final now = DateTime.fromMillisecondsSinceEpoch(1700000000000);
     expect(

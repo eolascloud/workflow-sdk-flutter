@@ -126,7 +126,7 @@ class FileShown extends RunEvent {
   /// The File Preview step.
   final String nodeKey;
 
-  /// The file's name.
+  /// The name the workflow gave it. Don't use it as a path.
   final String filename;
 
   /// For instance `image/png`.
