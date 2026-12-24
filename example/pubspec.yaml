@@ -1,0 +1,20 @@
+name: eolas_chat_example
+description: A small chat with an Eolas workflow.
+publish_to: none
+
+environment:
+  sdk: ^3.6.0
+
+dependencies:
+  eolas_workflow_sdk:
+    path: ../
+  flutter:
+    sdk: flutter
+  http: ^1.2.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
