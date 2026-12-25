@@ -1,6 +1,6 @@
 name: eolas_workflow_sdk
 description: Run Eolas workflows from Flutter and Dart. Streamed text, human input, voice messages, live voice calls and webhooks.
-version: 1.0.0
+version: 1.0.1
 homepage: https://eolas.cloud/docs/live-connections
 repository: https://github.com/eolascloud/workflow-sdk-flutter
 issue_tracker: https://eolas.cloud/support

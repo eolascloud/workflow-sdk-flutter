@@ -13,6 +13,9 @@ import 'models.dart';
 import 'token.dart';
 import 'voice.dart';
 
+/// This SDK's version, the same as in pubspec.yaml. Eolas shows it in Run History, next to the run.
+const _version = '1.0.1';
+
 /// A live connection to one Eolas workflow.
 ///
 /// It connects when you start a run, and again when the connection was lost since.
@@ -98,7 +101,7 @@ class EolasWorkflowClient {
       final token = await _token();
       final WebSocketChannel channel;
       try {
-        final opening = openSocket(_uri.replace(queryParameters: {'t': token}), timeout);
+        final opening = openSocket(_uri.replace(queryParameters: {'t': token, 'client': 'dart/$_version'}), timeout);
         channel = await opening.timeout(timeout, onTimeout: () {
           opening.then((late) => late.sink.close(), onError: (_) {}).ignore();
           throw const EolasException('Eolas did not answer in time.');

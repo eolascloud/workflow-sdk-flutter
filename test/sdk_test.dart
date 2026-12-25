@@ -9,6 +9,9 @@ import 'dart:typed_data';
 import 'package:eolas_workflow_sdk/eolas_workflow_sdk.dart';
 import 'package:test/test.dart';
 
+/// The version in pubspec.yaml, which the SDK must send as its own.
+final packageVersion = RegExp(r'^version: (.+)$', multiLine: true).firstMatch(File('pubspec.yaml').readAsStringSync())![1];
+
 /// A stand-in for Eolas. [answer] gets each message and a function that sends one back.
 Future<String> eolas(void Function(Map<String, dynamic> message, void Function(Map<String, Object?>) send) answer) async {
   final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -18,6 +21,7 @@ Future<String> eolas(void Function(Map<String, dynamic> message, void Function(M
       request.response.statusCode = 401;
       return request.response.close();
     }
+    expect(request.uri.queryParameters['client'], 'dart/$packageVersion');
     final socket = await WebSocketTransformer.upgrade(request);
     void send(Map<String, Object?> message) => socket.add(jsonEncode({'workflow_id': 5, ...message}));
     send({
