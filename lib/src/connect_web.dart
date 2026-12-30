@@ -8,7 +8,7 @@ Future<WebSocketChannel> openSocket(Uri uri, Duration timeout) async {
   try {
     await channel.ready;
   } on Object {
-    throw const EolasException('Could not connect to Eolas. Check the URL, the access token and the list of allowed origins.');
+    throw const EolasException('Could not connect to Eolas Cloud. Check the URL, the access token and the list of allowed origins.');
   }
   return channel;
 }

@@ -1,4 +1,4 @@
-/// Run [Eolas](https://eolas.cloud) workflows from Flutter and Dart.
+/// Run [Eolas Cloud](https://eolas.cloud) workflows from Flutter and Dart.
 ///
 /// ```dart
 /// final client = EolasWorkflowClient(url: url, getAccessToken: tokenFromYourServer);

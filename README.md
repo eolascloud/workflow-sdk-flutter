@@ -1,6 +1,6 @@
-# Eolas Workflow SDK for Flutter and Dart
+# Eolas Cloud Workflow SDK for Flutter and Dart
 
-Run [Eolas](https://eolas.cloud) workflows from your Flutter app: on phones, on computers and on the web. It's plain Dart, so it also works in Dart servers and command-line programs.
+Run [Eolas Cloud](https://eolas.cloud) workflows from your Flutter app: on phones, on computers and on the web. It's plain Dart, so it also works in Dart servers and command-line programs.
 
 - Start runs and get their results
 - Follow each step, and show an agent's text as it's written
@@ -25,12 +25,12 @@ Two platforms ask for permission to use the network:
 
 ## Quick start
 
-In the Eolas app, add a **Workflow SDK** node to your workflow. It needs no edges. Open it and press **Generate Keys**. You get:
+In the Eolas Cloud app, add a **Workflow SDK** node to your workflow. It needs no edges. Open it and press **Generate Keys**. You get:
 
 - a **URL**: `wss://api.eolas.cloud/api/wf-external/<public token>`
 - a **secret**, shown once. It can start runs on your account
 
-No Eolas account yet? [Create your first workflow](https://eolas.cloud/docs/getting-started).
+No Eolas Cloud account yet? [Create your first workflow](https://eolas.cloud/docs/getting-started).
 
 To try it on your own computer, connect with the secret:
 
@@ -125,8 +125,8 @@ Events are kept until you listen, so you never miss the first ones. The stream h
 | `SpeechAudio` | `nodeKey`, `data`, `sampleRate`, `format`, `sequence`: a piece of that speech. The format `raw` is 16-bit mono PCM |
 | `FileShown` | `nodeKey`, `filename`, `mimeType`, `data`: a file from a File Preview step |
 | `VoiceStarted` and others | See [Voice calls](#voice-calls) |
-| `RunPaused`, `RunResumed` | Somebody paused the run in the Eolas app |
-| `RequestRefused` | `message`: Eolas refused something you sent. The run goes on |
+| `RunPaused`, `RunResumed` | Somebody paused the run in the Eolas Cloud app |
+| `RequestRefused` | `message`: Eolas Cloud refused something you sent. The run goes on |
 | `RunFinished` | `result`: the same as `await run.done`. Always the last one |
 | `OtherEvent` | `type`, `raw`: a message this version doesn't know |
 
@@ -196,7 +196,7 @@ final receipt = await triggerWebhook(webhookUrl, {'orderId': 1042}, signingSecre
 print(receipt.runId);
 ```
 
-Leave out `signingSecret` unless **signed requests** is on (Eolas format). See [Webhooks](https://eolas.cloud/docs/webhooks).
+Leave out `signingSecret` unless **signed requests** is on (Eolas Cloud format). See [Webhooks](https://eolas.cloud/docs/webhooks).
 
 ## Errors
 
@@ -207,9 +207,9 @@ try {
 } on TimeoutException {
   // It took over a minute, and was cancelled.
 } on EolasConnectionLost {
-  // The network went away. The run goes on in Eolas.
+  // The network went away. The run goes on in Eolas Cloud.
 } on EolasException catch (error) {
-  // Eolas couldn't be reached, or refused. error.httpStatus may say why.
+  // Eolas Cloud couldn't be reached, or refused. error.httpStatus may say why.
 }
 ```
 
@@ -222,7 +222,7 @@ try {
 | 401 | The secret is wrong, or the access token expired. Also check your server's clock |
 | 402 | Webhook: your credits are used up |
 | 403 | The token was already used, or the Workflow SDK node doesn't allow this address |
-| 404 | Eolas doesn't know this URL. Generate the keys, or the webhook URL, again |
+| 404 | Eolas Cloud doesn't know this URL. Generate the keys, or the webhook URL, again |
 | 429 | Too many requests: wait a little and try again |
 
 Browsers don't say why a connection was refused, so on the web `httpStatus` is `null` for connections.
@@ -234,7 +234,7 @@ Browsers don't say why a connection was refused, so on the web `httpStatus` is `
 - **Flutter web:** if the Workflow SDK node has a list of allowed origins, add your site's.
 - **Tokens** work once, for one hour at most.
 - **Treat outputs as untrusted.** An agent's text can contain whatever somebody asked it to write: escape it before you put it in a web page. The same goes for the name of a file the workflow shows, so don't use it as a path.
-- **Limits:** about 60 new connections a minute from one IP address, and 4 MB for one message to Eolas, which is a recording or a set of files of about 3 MB. How many runs work at the same time depends on [your plan](https://eolas.cloud/docs/plans).
+- **Limits:** about 60 new connections a minute from one IP address, and 4 MB for one message to Eolas Cloud, which is a recording or a set of files of about 3 MB. How many runs work at the same time depends on [your plan](https://eolas.cloud/docs/plans).
 
 ## Example
 

@@ -13,10 +13,10 @@ import 'models.dart';
 import 'token.dart';
 import 'voice.dart';
 
-/// This SDK's version, the same as in pubspec.yaml. Eolas shows it in Run History, next to the run.
+/// This SDK's version, the same as in pubspec.yaml. Eolas Cloud shows it in Run History, next to the run.
 const _version = '1.0.1';
 
-/// A live connection to one Eolas workflow.
+/// A live connection to one Eolas Cloud workflow.
 ///
 /// It connects when you start a run, and again when the connection was lost since.
 /// Keep one client for as long as you need it, then [close] it.
@@ -88,7 +88,7 @@ class EolasWorkflowClient {
 
   /// Opens the connection. [run] does it for you.
   ///
-  /// Throws an [EolasException] when Eolas can't be reached or refuses.
+  /// Throws an [EolasException] when Eolas Cloud can't be reached or refuses.
   Future<WorkflowInfo> connect() {
     final info = _info;
     if (info != null) return Future.value(info);
@@ -104,7 +104,7 @@ class EolasWorkflowClient {
         final opening = openSocket(_uri.replace(queryParameters: {'t': token, 'client': 'dart/$_version'}), timeout);
         channel = await opening.timeout(timeout, onTimeout: () {
           opening.then((late) => late.sink.close(), onError: (_) {}).ignore();
-          throw const EolasException('Eolas did not answer in time.');
+          throw const EolasException('Eolas Cloud did not answer in time.');
         });
       } on EolasException catch (error) {
         // Two tokens made in the same second can be equal, and each works once.
@@ -137,7 +137,7 @@ class EolasWorkflowClient {
     final hello = Completer<WorkflowInfo>();
     _channel = channel;
     void ended() {
-      if (!hello.isCompleted) hello.completeError(const EolasException('Eolas closed the connection.'));
+      if (!hello.isCompleted) hello.completeError(const EolasException('Eolas Cloud closed the connection.'));
       if (_channel == channel) _lost(const EolasConnectionLost());
     }
 
@@ -158,13 +158,13 @@ class EolasWorkflowClient {
     }, onError: (_) => ended(), onDone: ended);
     return hello.future.timeout(timeout, onTimeout: () {
       close();
-      throw const EolasException('Eolas did not answer in time.');
+      throw const EolasException('Eolas Cloud did not answer in time.');
     });
   }
 
   /// Starts a run. Listen to its events, and await its `done`.
   ///
-  /// [inputs] become `{{input.<key>}}` in the workflow. Throws an [EolasException] when Eolas
+  /// [inputs] become `{{input.<key>}}` in the workflow. Throws an [EolasException] when Eolas Cloud
   /// refuses it, for instance because your credits ran out.
   Future<WorkflowRun> run([Map<String, Object?> inputs = const {}]) async {
     final text = jsonEncode({'type': 'run', 'input_data': inputs});
@@ -174,7 +174,7 @@ class EolasWorkflowClient {
     _sendText(text);
     return starting.run.future.timeout(timeout, onTimeout: () {
       starting.abandoned = true;
-      throw const EolasException('Eolas did not start the run in time.');
+      throw const EolasException('Eolas Cloud did not start the run in time.');
     });
   }
 
@@ -189,7 +189,7 @@ class EolasWorkflowClient {
     });
   }
 
-  /// Closes the connection. Runs go on in Eolas, but are no longer followed.
+  /// Closes the connection. Runs go on in Eolas Cloud, but are no longer followed.
   void close() {
     _generation++;
     final channel = _channel;
@@ -230,7 +230,7 @@ class EolasWorkflowClient {
       _latest = run;
       starting.run.complete(run);
     } else if (type == 'error') {
-      final reason = asText(message['message'] ?? 'Eolas reported an error.');
+      final reason = asText(message['message'] ?? 'Eolas Cloud reported an error.');
       if (id == null && _starting.isNotEmpty) {
         final starting = _starting.removeFirst();
         if (!starting.abandoned) starting.run.completeError(EolasException(reason));
@@ -263,7 +263,7 @@ class WorkflowRun {
   RunStatus _status = RunStatus.running;
   VoiceSession? _voice;
 
-  /// The run's number, as in the Eolas app.
+  /// The run's number, as in the Eolas Cloud app.
   final int id;
 
   /// Where the run is.
@@ -409,7 +409,7 @@ class WorkflowRun {
     }
     var error = asText(message['error']);
     if (error.isEmpty && _status == RunStatus.failed) {
-      // Eolas said it when the step failed.
+      // Eolas Cloud said it when the step failed.
       error = _nodes.values.map((node) => node.error ?? '').firstWhere((text) => text.isNotEmpty, orElse: () => '');
     }
     final result = RunResult(

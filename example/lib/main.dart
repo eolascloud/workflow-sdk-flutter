@@ -1,4 +1,4 @@
-/// A small chat with an Eolas workflow.
+/// A small chat with an Eolas Cloud workflow.
 ///
 /// The workflow needs an input called `message`. Your server gives the app its access
 /// tokens, as plain text (see "In an app" in the README):
@@ -13,7 +13,7 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 
 void main() => runApp(MaterialApp(
-      title: 'Eolas chat',
+      title: 'Eolas Cloud chat',
       theme: ThemeData(colorSchemeSeed: const Color(0xff297975)),
       home: ChatPage(
         client: EolasWorkflowClient(
@@ -113,7 +113,7 @@ class _ChatPageState extends State<ChatPage> {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     return Scaffold(
-      appBar: AppBar(title: const Text('Eolas chat')),
+      appBar: AppBar(title: const Text('Eolas Cloud chat')),
       body: SafeArea(
         child: Column(children: [
           Expanded(

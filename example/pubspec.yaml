@@ -1,5 +1,5 @@
 name: eolas_chat_example
-description: A small chat with an Eolas workflow.
+description: A small chat with an Eolas Cloud workflow.
 publish_to: none
 
 environment:

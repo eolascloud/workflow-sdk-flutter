@@ -13,18 +13,18 @@ Future<WebSocketChannel> openSocket(Uri uri, Duration timeout) async {
     final socket = await WebSocket.connect(uri.toString(), customClient: client, compression: CompressionOptions.compressionOff);
     return IOWebSocketChannel(socket..pingInterval = const Duration(seconds: 20));
   } on WebSocketException catch (error) {
-    throw EolasException(_reasons[error.httpStatusCode] ?? 'Eolas did not accept the connection.',
+    throw EolasException(_reasons[error.httpStatusCode] ?? 'Eolas Cloud did not accept the connection.',
         httpStatus: error.httpStatusCode == 101 ? null : error.httpStatusCode);
   } on HttpException catch (error) {
-    throw EolasException('Could not reach Eolas: ${error.message}'); // Its text has the URL, with the token.
+    throw EolasException('Could not reach Eolas Cloud: ${error.message}'); // Its text has the URL, with the token.
   } on IOException catch (error) {
-    throw EolasException('Could not reach Eolas: $error');
+    throw EolasException('Could not reach Eolas Cloud: $error');
   }
 }
 
 const _reasons = {
   401: 'The secret is wrong, or the access token has expired.',
-  403: 'Eolas refused the connection: the access token was already used, or this address is not allowed.',
+  403: 'Eolas Cloud refused the connection: the access token was already used, or this address is not allowed.',
   404: 'There is no workflow with this URL.',
   429: 'Too many connections. Try again in a minute.',
 };

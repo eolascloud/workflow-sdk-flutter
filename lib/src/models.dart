@@ -2,7 +2,7 @@ import 'dart:convert';
 
 /// The workflow a client is connected to.
 class WorkflowInfo {
-  /// Reads what Eolas says when a connection opens.
+  /// Reads what Eolas Cloud says when a connection opens.
   WorkflowInfo.fromJson(Map<String, dynamic> json)
       : workflowId = asInt(json['workflow_id'], 0),
         title = asText(json['workflow_title']),
@@ -46,7 +46,7 @@ class InputField {
   /// Used when you leave the input out.
   final Object? defaultValue;
 
-  /// The field as Eolas sent it.
+  /// The field as Eolas Cloud sent it.
   final Map<String, dynamic> raw;
 }
 
@@ -91,7 +91,7 @@ enum RunStatus {
   /// It is working.
   running,
 
-  /// It was paused from the Eolas app.
+  /// It was paused from the Eolas Cloud app.
   paused,
 
   /// It reached the end.
@@ -109,7 +109,7 @@ class RunResult {
   /// Creates a result.
   const RunResult({required this.runId, required this.status, required this.outputs, required this.finalOutput, this.error});
 
-  /// The run's number, as in the Eolas app.
+  /// The run's number, as in the Eolas Cloud app.
   final int runId;
 
   /// [RunStatus.completed], [RunStatus.failed] or [RunStatus.cancelled].
@@ -121,7 +121,7 @@ class RunResult {
   /// The output of the last step that produced one.
   final String finalOutput;
 
-  /// Why it failed, when Eolas said so.
+  /// Why it failed, when Eolas Cloud said so.
   final String? error;
 
   /// Whether the run reached the end.
@@ -146,10 +146,10 @@ class TranscriptTurn {
   final String delta;
 }
 
-/// An output as text: Eolas sends text, but never trust that a value is.
+/// An output as text: Eolas Cloud sends text, but never trust that a value is.
 String asText(Object? value) => value is String ? value : (value == null ? '' : jsonEncode(value));
 
-/// A whole number, or [otherwise] when Eolas sent something else.
+/// A whole number, or [otherwise] when Eolas Cloud sent something else.
 int asInt(Object? value, int otherwise) => value is num && value.isFinite ? value.toInt() : otherwise;
 
 /// A sample rate a player can work with, or [usual] when it can't be right.

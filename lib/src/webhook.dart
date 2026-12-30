@@ -7,7 +7,7 @@ import 'exceptions.dart';
 import 'models.dart';
 import 'token.dart';
 
-/// What Eolas answers when a webhook started a run.
+/// What Eolas Cloud answers when a webhook started a run.
 class WebhookReceipt {
   /// Creates a receipt.
   const WebhookReceipt({required this.status, required this.runId, required this.workflowId});
@@ -24,7 +24,7 @@ class WebhookReceipt {
 
 /// Starts a run with one HTTP request, without waiting for its result.
 ///
-/// The webhook's [url] is a password, and so is [signingSecret] (for "signed requests", Eolas
+/// The webhook's [url] is a password, and so is [signingSecret] (for "signed requests", Eolas Cloud
 /// format): **only use this on your server**. Throws an [EolasException] with its `httpStatus`.
 Future<WebhookReceipt> triggerWebhook(String url, Map<String, Object?> inputs,
     {String? signingSecret,

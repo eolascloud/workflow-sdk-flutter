@@ -67,7 +67,7 @@ class RecordingRequested extends RunEvent {
   final bool autoRecord;
 }
 
-/// Eolas wrote down a recording you sent.
+/// Eolas Cloud wrote down a recording you sent.
 class RecordingTranscribed extends RunEvent {
   /// Creates an event.
   const RecordingTranscribed(this.nodeKey, this.text);
@@ -214,7 +214,7 @@ class VoiceEnded extends RunEvent {
   final List<TranscriptTurn> transcript;
 }
 
-/// The run was paused from the Eolas app.
+/// The run was paused from the Eolas Cloud app.
 class RunPaused extends RunEvent {
   /// Creates an event.
   const RunPaused();
@@ -235,7 +235,7 @@ class RunFinished extends RunEvent {
   final RunResult result;
 }
 
-/// Eolas refused something you sent. The run goes on.
+/// Eolas Cloud refused something you sent. The run goes on.
 class RequestRefused extends RunEvent {
   /// Creates an event.
   const RequestRefused(this.message);
@@ -252,6 +252,6 @@ class OtherEvent extends RunEvent {
   /// The message's type.
   final String type;
 
-  /// The message as Eolas sent it.
+  /// The message as Eolas Cloud sent it.
   final Map<String, dynamic> raw;
 }

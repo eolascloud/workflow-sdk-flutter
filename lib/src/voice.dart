@@ -18,7 +18,7 @@ class VoiceSession {
   /// The Realtime Speech step.
   final String nodeKey;
 
-  /// The step's settings that Eolas shares, such as its voice.
+  /// The step's settings that Eolas Cloud shares, such as its voice.
   final Map<String, dynamic> config;
 
   final void Function(String type, [Map<String, Object?> fields]) _send;
@@ -38,7 +38,7 @@ class VoiceSession {
   /// Everything said so far.
   List<TranscriptTurn> get transcript => List.unmodifiable(_transcript);
 
-  /// Begins the call. Completes when Eolas is ready to listen; what you send before that is kept.
+  /// Begins the call. Completes when Eolas Cloud is ready to listen; what you send before that is kept.
   ///
   /// With [compact] the sound takes a third of the data, for slow connections. What you
   /// send and receive stays the same.
@@ -48,7 +48,7 @@ class VoiceSession {
       _ready.future.ignore();
       _send('realtime_audio_start', {if (compact) 'audio_format': 'mulaw16k'});
       Timer? timer;
-      timer = Timer(_timeout, () => _fail('Eolas did not start the call in time.'));
+      timer = Timer(_timeout, () => _fail('Eolas Cloud did not start the call in time.'));
       unawaited(_ready.future.then((_) => timer?.cancel(), onError: (_) => timer?.cancel()));
     }
     return _ready.future;
