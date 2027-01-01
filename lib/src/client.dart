@@ -14,7 +14,7 @@ import 'token.dart';
 import 'voice.dart';
 
 /// This SDK's version, the same as in pubspec.yaml. Eolas Cloud shows it in Run History, next to the run.
-const _version = '1.0.1';
+const _version = '1.0.2';
 
 /// A live connection to one Eolas Cloud workflow.
 ///
