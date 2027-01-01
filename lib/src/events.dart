@@ -34,7 +34,11 @@ class TextChunk extends RunEvent {
 class InputRequested extends RunEvent {
   /// Creates an event.
   const InputRequested(
-      {required this.nodeKey, required this.message, required this.fields, required this.type, required this.requiredFiles});
+      {required this.nodeKey,
+      required this.message,
+      required this.fields,
+      required this.type,
+      required this.requiredFiles});
 
   /// The step that waits.
   final String nodeKey;
@@ -82,7 +86,8 @@ class RecordingTranscribed extends RunEvent {
 /// A Text to Speech step speaks. Its sound follows as [SpeechAudio].
 class SpeechStarted extends RunEvent {
   /// Creates an event.
-  const SpeechStarted(this.nodeKey, this.text, {required this.autoPlay, required this.requireConfirmation});
+  const SpeechStarted(this.nodeKey, this.text,
+      {required this.autoPlay, required this.requireConfirmation});
 
   /// The Text to Speech step.
   final String nodeKey;
@@ -100,7 +105,8 @@ class SpeechStarted extends RunEvent {
 /// A piece of a Text to Speech step's sound.
 class SpeechAudio extends RunEvent {
   /// Creates an event.
-  const SpeechAudio(this.nodeKey, this.data, {required this.sampleRate, required this.format, required this.sequence});
+  const SpeechAudio(this.nodeKey, this.data,
+      {required this.sampleRate, required this.format, required this.sequence});
 
   /// The Text to Speech step.
   final String nodeKey;
@@ -121,7 +127,8 @@ class SpeechAudio extends RunEvent {
 /// A File Preview step shows a file.
 class FileShown extends RunEvent {
   /// Creates an event.
-  const FileShown(this.nodeKey, {required this.filename, required this.mimeType, required this.data});
+  const FileShown(this.nodeKey,
+      {required this.filename, required this.mimeType, required this.data});
 
   /// The File Preview step.
   final String nodeKey;

@@ -14,7 +14,15 @@ export 'src/audio.dart' show decodeMulaw16k, encodeMulaw16k;
 export 'src/client.dart' show EolasWorkflowClient, WorkflowRun;
 export 'src/events.dart';
 export 'src/exceptions.dart';
-export 'src/models.dart' show InputField, NodeState, NodeStatus, RunResult, RunStatus, TranscriptTurn, WorkflowInfo;
+export 'src/models.dart'
+    show
+        InputField,
+        NodeState,
+        NodeStatus,
+        RunResult,
+        RunStatus,
+        TranscriptTurn,
+        WorkflowInfo;
 export 'src/token.dart' show createAccessToken;
 export 'src/voice.dart' show VoiceSession;
 export 'src/webhook.dart' show WebhookReceipt, signWebhookBody, triggerWebhook;

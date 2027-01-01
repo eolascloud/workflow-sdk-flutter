@@ -12,11 +12,13 @@ class EolasException implements Exception {
   final int? httpStatus;
 
   @override
-  String toString() => 'EolasException: $message${httpStatus == null ? '' : ' (HTTP $httpStatus)'}';
+  String toString() =>
+      'EolasException: $message${httpStatus == null ? '' : ' (HTTP $httpStatus)'}';
 }
 
 /// The connection ended while a run was being followed. The run itself continues in Eolas Cloud.
 class EolasConnectionLost extends EolasException {
   /// Creates an exception.
-  const EolasConnectionLost([super.message = 'The connection to Eolas Cloud was lost.']);
+  const EolasConnectionLost(
+      [super.message = 'The connection to Eolas Cloud was lost.']);
 }

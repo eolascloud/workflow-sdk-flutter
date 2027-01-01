@@ -8,7 +8,8 @@ class WorkflowInfo {
         title = asText(json['workflow_title']),
         inputs = [
           if (json['input_schema'] case final List<dynamic> fields)
-            for (final field in fields.whereType<Map<String, dynamic>>()) InputField.fromJson(field),
+            for (final field in fields.whereType<Map<String, dynamic>>())
+              InputField.fromJson(field),
         ];
 
   /// The workflow's number.
@@ -107,7 +108,12 @@ enum RunStatus {
 /// How a run ended.
 class RunResult {
   /// Creates a result.
-  const RunResult({required this.runId, required this.status, required this.outputs, required this.finalOutput, this.error});
+  const RunResult(
+      {required this.runId,
+      required this.status,
+      required this.outputs,
+      required this.finalOutput,
+      this.error});
 
   /// The run's number, as in the Eolas Cloud app.
   final int runId;
@@ -131,7 +137,11 @@ class RunResult {
 /// Something that was said in a live call.
 class TranscriptTurn {
   /// Creates a turn.
-  const TranscriptTurn({required this.index, required this.fromUser, required this.text, this.delta = ''});
+  const TranscriptTurn(
+      {required this.index,
+      required this.fromUser,
+      required this.text,
+      this.delta = ''});
 
   /// Its place in the conversation. A turn that grows keeps its index.
   final int index;
@@ -147,10 +157,12 @@ class TranscriptTurn {
 }
 
 /// An output as text: Eolas Cloud sends text, but never trust that a value is.
-String asText(Object? value) => value is String ? value : (value == null ? '' : jsonEncode(value));
+String asText(Object? value) =>
+    value is String ? value : (value == null ? '' : jsonEncode(value));
 
 /// A whole number, or [otherwise] when Eolas Cloud sent something else.
-int asInt(Object? value, int otherwise) => value is num && value.isFinite ? value.toInt() : otherwise;
+int asInt(Object? value, int otherwise) =>
+    value is num && value.isFinite ? value.toInt() : otherwise;
 
 /// A sample rate a player can work with, or [usual] when it can't be right.
 int asSampleRate(Object? value, int usual) {

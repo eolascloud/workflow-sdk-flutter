@@ -1,3 +1,7 @@
+## 1.0.3
+
+- The code is laid out with the Dart formatter. No change in how it works.
+
 ## 1.0.2
 
 - Messages and documentation say "Eolas Cloud" everywhere. No change in how it works.

@@ -14,7 +14,7 @@ import 'token.dart';
 import 'voice.dart';
 
 /// This SDK's version, the same as in pubspec.yaml. Eolas Cloud shows it in Run History, next to the run.
-const _version = '1.0.2';
+const _version = '1.0.3';
 
 /// A live connection to one Eolas Cloud workflow.
 ///
@@ -38,7 +38,9 @@ class EolasWorkflowClient {
         _getAccessToken = getAccessToken,
         _accessToken = accessToken,
         _secret = secret {
-    if ([getAccessToken, accessToken, secret].nonNulls.length != 1 || secret == '' || accessToken == '') {
+    if ([getAccessToken, accessToken, secret].nonNulls.length != 1 ||
+        secret == '' ||
+        accessToken == '') {
       throw ArgumentError('Pass one of getAccessToken, accessToken and secret');
     }
   }
@@ -67,8 +69,14 @@ class EolasWorkflowClient {
 
   static Uri _parse(String url) {
     final uri = Uri.tryParse(url.trim());
-    final parts = uri?.pathSegments.where((part) => part.isNotEmpty).toList() ?? const [];
-    final scheme = const {'http': 'ws', 'https': 'wss', 'ws': 'ws', 'wss': 'wss'}[uri?.scheme];
+    final parts =
+        uri?.pathSegments.where((part) => part.isNotEmpty).toList() ?? const [];
+    final scheme = const {
+      'http': 'ws',
+      'https': 'wss',
+      'ws': 'ws',
+      'wss': 'wss'
+    }[uri?.scheme];
     if (uri == null ||
         uri.host.isEmpty ||
         scheme == null ||
@@ -76,7 +84,8 @@ class EolasWorkflowClient {
         parts[parts.length - 2] != 'wf-external' ||
         parts[parts.length - 3] != 'api') {
       // Without the URL: it could be a webhook's, which is a password.
-      throw ArgumentError('The url must look like wss://api.eolas.cloud/api/wf-external/<public token>');
+      throw ArgumentError(
+          'The url must look like wss://api.eolas.cloud/api/wf-external/<public token>');
     }
     // eolas.cloud is always encrypted.
     return Uri(
@@ -101,7 +110,10 @@ class EolasWorkflowClient {
       final token = await _token();
       final WebSocketChannel channel;
       try {
-        final opening = openSocket(_uri.replace(queryParameters: {'t': token, 'client': 'dart/$_version'}), timeout);
+        final opening = openSocket(
+            _uri.replace(
+                queryParameters: {'t': token, 'client': 'dart/$_version'}),
+            timeout);
         channel = await opening.timeout(timeout, onTimeout: () {
           opening.then((late) => late.sink.close(), onError: (_) {}).ignore();
           throw const EolasException('Eolas Cloud did not answer in time.');
@@ -122,12 +134,14 @@ class EolasWorkflowClient {
   Future<String> _token() async {
     final secret = _secret, get = _getAccessToken;
     if (secret != null) {
-      return createAccessToken(_uri.pathSegments.last, secret, lifetime: Duration(seconds: 60 + Random().nextInt(600)));
+      return createAccessToken(_uri.pathSegments.last, secret,
+          lifetime: Duration(seconds: 60 + Random().nextInt(600)));
     }
     if (get != null) return get();
     final token = _accessToken;
     if (token == null) {
-      throw const EolasException('An accessToken works for one connection. Pass getAccessToken to connect again.');
+      throw const EolasException(
+          'An accessToken works for one connection. Pass getAccessToken to connect again.');
     }
     _accessToken = null;
     return token;
@@ -137,7 +151,10 @@ class EolasWorkflowClient {
     final hello = Completer<WorkflowInfo>();
     _channel = channel;
     void ended() {
-      if (!hello.isCompleted) hello.completeError(const EolasException('Eolas Cloud closed the connection.'));
+      if (!hello.isCompleted) {
+        hello.completeError(
+            const EolasException('Eolas Cloud closed the connection.'));
+      }
       if (_channel == channel) _lost(const EolasConnectionLost());
     }
 
@@ -180,7 +197,9 @@ class EolasWorkflowClient {
 
   /// Starts a run and waits for its result. A run that takes longer than [timeout] is cancelled,
   /// and a [TimeoutException] is thrown.
-  Future<RunResult> runAndWait([Map<String, Object?> inputs = const {}, Duration timeout = const Duration(minutes: 5)]) async {
+  Future<RunResult> runAndWait(
+      [Map<String, Object?> inputs = const {},
+      Duration timeout = const Duration(minutes: 5)]) async {
     final run = await this.run(inputs);
     run._events.stream.listen(null); // Nobody will read them.
     return run.done.timeout(timeout, onTimeout: () {
@@ -230,14 +249,18 @@ class EolasWorkflowClient {
       _latest = run;
       starting.run.complete(run);
     } else if (type == 'error') {
-      final reason = asText(message['message'] ?? 'Eolas Cloud reported an error.');
+      final reason =
+          asText(message['message'] ?? 'Eolas Cloud reported an error.');
       if (id == null && _starting.isNotEmpty) {
         final starting = _starting.removeFirst();
-        if (!starting.abandoned) starting.run.completeError(EolasException(reason));
+        if (!starting.abandoned) {
+          starting.run.completeError(EolasException(reason));
+        }
       } else {
         (id == null ? _latest : _runs[id])?._refused(reason);
       }
-    } else if (message['workflow_id'] == null || message['workflow_id'] == _info?.workflowId) {
+    } else if (message['workflow_id'] == null ||
+        message['workflow_id'] == _info?.workflowId) {
       // Runs of sub-workflows report here too, under their own workflow.
       _runs[id]?._handle(message);
     }
@@ -281,25 +304,35 @@ class WorkflowRun {
   Future<RunResult> get done => _done.future;
 
   /// Answers a step that waits for a person, or says that speech was played.
-  void resume(String nodeKey, [Map<String, Object?> answers = const {}]) => _send('resume', {'node_key': nodeKey, 'input_data': answers});
+  void resume(String nodeKey, [Map<String, Object?> answers = const {}]) =>
+      _send('resume', {'node_key': nodeKey, 'input_data': answers});
 
   /// Answers a step that asks for files, by their names.
-  void sendFiles(String nodeKey, Map<String, Uint8List> files) => resume(nodeKey, {
+  void sendFiles(String nodeKey, Map<String, Uint8List> files) =>
+      resume(nodeKey, {
         'files': [
-          for (final MapEntry(:key, :value) in files.entries) {'name': key, 'data': base64Encode(value)},
+          for (final MapEntry(:key, :value) in files.entries)
+            {'name': key, 'data': base64Encode(value)},
         ],
       });
 
   /// Gives a Speech to Text step its recording: a WebM, Ogg, WAV, MP3, MP4 or FLAC file.
-  void sendRecording(String nodeKey, Uint8List audio, {required String mimeType}) =>
-      _send('stt_audio', {'node_key': nodeKey, 'audio_b64': base64Encode(audio), 'mime_type': mimeType});
+  void sendRecording(String nodeKey, Uint8List audio,
+          {required String mimeType}) =>
+      _send('stt_audio', {
+        'node_key': nodeKey,
+        'audio_b64': base64Encode(audio),
+        'mime_type': mimeType
+      });
 
   /// Stops the run.
   void cancel() => _send('cancel');
 
   void _send(String type, [Map<String, Object?> fields = const {}]) {
     if (_client._runs[id] != this) {
-      if (_status.index > RunStatus.paused.index) return; // It ended: too late to matter.
+      if (_status.index > RunStatus.paused.index) {
+        return; // It ended: too late to matter.
+      }
       throw const EolasConnectionLost();
     }
     _client._sendText(jsonEncode({'type': type, 'run_id': id, ...fields}));
@@ -341,27 +374,35 @@ class WorkflowRun {
         final output = _outputs[key] = asText(message['output_preview']);
         _setNode(NodeState(key, NodeStatus.completed, output: output));
       case 'node_failed':
-        _setNode(NodeState(key, NodeStatus.failed, error: asText(message['error'])));
+        _setNode(
+            NodeState(key, NodeStatus.failed, error: asText(message['error'])));
       case 'node_skipped':
         _setNode(NodeState(key, NodeStatus.skipped));
       case 'node_paused':
         _setNode(NodeState(key, NodeStatus.paused));
-        final fields = message['form_fields'], files = message['required_files'];
+        final fields = message['form_fields'],
+            files = message['required_files'];
         _emit(InputRequested(
           nodeKey: key,
           message: asText(message['message']),
-          fields: [if (fields is List) ...fields.whereType<Map<String, dynamic>>()],
-          type: asText(message['pause_type'] ?? message['node_type'] ?? 'human'),
+          fields: [
+            if (fields is List) ...fields.whereType<Map<String, dynamic>>()
+          ],
+          type:
+              asText(message['pause_type'] ?? message['node_type'] ?? 'human'),
           requiredFiles: [if (files is List) ...files.map(asText)],
         ));
       case 'node_stt':
-        _emit(RecordingRequested(key, autoRecord: message['auto_record'] == true));
+        _emit(RecordingRequested(key,
+            autoRecord: message['auto_record'] == true));
       case 'stt_result':
         _emit(RecordingTranscribed(key, asText(message['text'])));
       case 'node_tts':
         _emit(SpeechStarted(key, asText(message['text']),
-            autoPlay: message['auto_play'] != false, requireConfirmation: message['require_confirmation'] == true));
-      case 'node_event' when message['stream'] == 'audio' && message['node_type'] == 'tts':
+            autoPlay: message['auto_play'] != false,
+            requireConfirmation: message['require_confirmation'] == true));
+      case 'node_event'
+          when message['stream'] == 'audio' && message['node_type'] == 'tts':
         _emit(SpeechAudio(key, decodeBase64(message['payload_b64']),
             sampleRate: asSampleRate(message['sample_rate'], 22050),
             format: asText(message['audio_format'] ?? 'raw'),
@@ -370,14 +411,18 @@ class WorkflowRun {
         _emit(TextChunk(key, asText(message['delta'])));
       case 'node_file_preview':
         _emit(FileShown(key,
-            filename: asText(message['filename']), mimeType: asText(message['mime_type']), data: decodeBase64(message['file_data'])));
+            filename: asText(message['filename']),
+            mimeType: asText(message['mime_type']),
+            data: decodeBase64(message['file_data'])));
       case 'node_realtime_speech':
         final config = message['config'], uri = _client._uri;
-        final binary = !uri.host.endsWith('.eolas.cloud') || uri.host == 'api.eolas.cloud';
+        final binary =
+            !uri.host.endsWith('.eolas.cloud') || uri.host == 'api.eolas.cloud';
         final session = _voice = VoiceSession.internal(
           key,
           config is Map<String, dynamic> ? config : const {},
-          (type, [fields = const {}]) => _send(type, {'node_key': key, ...fields}),
+          (type, [fields = const {}]) =>
+              _send(type, {'node_key': key, ...fields}),
           binary ? (bytes) => _client._channel?.sink.add(bytes) : null,
           _emit,
           _client.timeout,
@@ -399,9 +444,12 @@ class WorkflowRun {
   void _finish(Map<String, dynamic> message) {
     _voice?.finish();
     _voice = null;
-    _status = message['type'] == 'workflow_cancelled' || message['status'] == 'cancelled'
+    _status = message['type'] == 'workflow_cancelled' ||
+            message['status'] == 'cancelled'
         ? RunStatus.cancelled
-        : (message['status'] == 'failed' ? RunStatus.failed : RunStatus.completed);
+        : (message['status'] == 'failed'
+            ? RunStatus.failed
+            : RunStatus.completed);
     final outputs = message['outputs'];
     if (outputs is Map<String, dynamic>) {
       // Complete, where the steps' events may be shortened.
@@ -410,7 +458,9 @@ class WorkflowRun {
     var error = asText(message['error']);
     if (error.isEmpty && _status == RunStatus.failed) {
       // Eolas Cloud said it when the step failed.
-      error = _nodes.values.map((node) => node.error ?? '').firstWhere((text) => text.isNotEmpty, orElse: () => '');
+      error = _nodes.values
+          .map((node) => node.error ?? '')
+          .firstWhere((text) => text.isNotEmpty, orElse: () => '');
     }
     final result = RunResult(
       runId: id,

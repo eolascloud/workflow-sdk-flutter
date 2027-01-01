@@ -13,7 +13,8 @@ import 'models.dart';
 /// [VoiceTranscript], …). All sound is mono 16-bit little-endian PCM at 24 kHz.
 class VoiceSession {
   /// Used by the run.
-  VoiceSession.internal(this.nodeKey, this.config, this._send, this._sendBytes, this._emit, this._timeout);
+  VoiceSession.internal(this.nodeKey, this.config, this._send, this._sendBytes,
+      this._emit, this._timeout);
 
   /// The Realtime Speech step.
   final String nodeKey;
@@ -22,7 +23,8 @@ class VoiceSession {
   final Map<String, dynamic> config;
 
   final void Function(String type, [Map<String, Object?> fields]) _send;
-  final void Function(Uint8List bytes)? _sendBytes; // Null where only text gets through.
+  final void Function(Uint8List bytes)?
+      _sendBytes; // Null where only text gets through.
   final void Function(RunEvent event) _emit;
   final Duration _timeout;
 
@@ -48,8 +50,10 @@ class VoiceSession {
       _ready.future.ignore();
       _send('realtime_audio_start', {if (compact) 'audio_format': 'mulaw16k'});
       Timer? timer;
-      timer = Timer(_timeout, () => _fail('Eolas Cloud did not start the call in time.'));
-      unawaited(_ready.future.then((_) => timer?.cancel(), onError: (_) => timer?.cancel()));
+      timer = Timer(
+          _timeout, () => _fail('Eolas Cloud did not start the call in time.'));
+      unawaited(_ready.future
+          .then((_) => timer?.cancel(), onError: (_) => timer?.cancel()));
     }
     return _ready.future;
   }
@@ -92,7 +96,8 @@ class VoiceSession {
   }
 
   /// Stops the assistant's answer. [played] is how much of it the person heard.
-  void interrupt({Duration? played}) => _control('realtime_interrupt', {if (played != null) 'played_ms': played.inMilliseconds});
+  void interrupt({Duration? played}) => _control('realtime_interrupt',
+      {if (played != null) 'played_ms': played.inMilliseconds});
 
   /// Hangs up. The run goes on with the transcript.
   void end() => _control('realtime_end');
@@ -102,7 +107,9 @@ class VoiceSession {
   }
 
   void _fail(String message) {
-    if (_started && !_ready.isCompleted) _ready.completeError(EolasException(message));
+    if (_started && !_ready.isCompleted) {
+      _ready.completeError(EolasException(message));
+    }
   }
 
   /// Used by the run. Whether the refusal was about this call.
@@ -128,11 +135,16 @@ class VoiceSession {
           final held = _held.takeBytes();
           if (held.isNotEmpty) sendAudio(held);
         }
-      case 'node_data' when message['stream'] == 'audio' && message['node_type'] == 'realtime_speech':
+      case 'node_data'
+          when message['stream'] == 'audio' &&
+              message['node_type'] == 'realtime_speech':
         final data = decodeBase64(message['payload_b64']);
         if (data.isNotEmpty) {
           final compact = message['audio_format'] == 'mulaw';
-          _emit(VoiceAudio(compact ? decodeMulaw16k(data) : data, sampleRate: compact ? 24000 : asSampleRate(message['sample_rate'], 24000)));
+          _emit(VoiceAudio(compact ? decodeMulaw16k(data) : data,
+              sampleRate: compact
+                  ? 24000
+                  : asSampleRate(message['sample_rate'], 24000)));
         }
       case 'node_transcript':
         final said = message['payload'];
@@ -143,7 +155,8 @@ class VoiceSession {
             text: asText(said['transcript']),
             delta: asText(said['delta']),
           );
-          final at = _transcript.indexWhere((other) => other.index == turn.index);
+          final at =
+              _transcript.indexWhere((other) => other.index == turn.index);
           at < 0 ? _transcript.add(turn) : _transcript[at] = turn;
           _emit(VoiceTranscript(turn));
         }
@@ -154,7 +167,8 @@ class VoiceSession {
       case 'node_realtime_output_speech_end':
         _emit(VoiceReplyEnded(interrupted: message['interrupted'] == true));
       case 'node_realtime_tool' || 'node_realtime_stop':
-        _emit(VoiceToolUsed(asText(message['function']), asText(message['result'])));
+        _emit(VoiceToolUsed(
+            asText(message['function']), asText(message['result'])));
       case 'node_realtime_timeout':
         _emit(const VoiceTimedOut());
       case 'node_realtime_session_end':

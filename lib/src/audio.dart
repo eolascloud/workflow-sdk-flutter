@@ -19,8 +19,10 @@ int _decodeByte(int byte) {
   return b & 0x80 != 0 ? -sample : sample;
 }
 
-final _encoded = Uint8List.fromList([for (var i = -32768; i < 32768; i++) _encodeSample(i)]);
-final _decoded = Int16List.fromList([for (var i = 0; i < 256; i++) _decodeByte(i)]);
+final _encoded =
+    Uint8List.fromList([for (var i = -32768; i < 32768; i++) _encodeSample(i)]);
+final _decoded =
+    Int16List.fromList([for (var i = 0; i < 256; i++) _decodeByte(i)]);
 
 /// 24 kHz mono PCM16 (little-endian) to 16 kHz mu-law. Three samples become two;
 /// one or two left over at the end are dropped.
@@ -31,7 +33,10 @@ Uint8List encodeMulaw16k(Uint8List pcm16) {
   for (var i = 0; i < groups; i++) {
     final at = i * 6;
     out[i * 2] = _encoded[view.getInt16(at, Endian.little) + 32768];
-    out[i * 2 + 1] = _encoded[((view.getInt16(at + 2, Endian.little) + view.getInt16(at + 4, Endian.little)) >> 1) + 32768];
+    out[i * 2 + 1] = _encoded[((view.getInt16(at + 2, Endian.little) +
+                view.getInt16(at + 4, Endian.little)) >>
+            1) +
+        32768];
   }
   return out;
 }

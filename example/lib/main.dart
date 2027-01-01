@@ -19,8 +19,11 @@ void main() => runApp(MaterialApp(
         client: EolasWorkflowClient(
           url: const String.fromEnvironment('EOLAS_URL'),
           getAccessToken: () async {
-            final answer = await http.get(Uri.parse(const String.fromEnvironment('TOKEN_URL')));
-            if (answer.statusCode != 200) throw const EolasException('Your server gave no access token.');
+            final answer = await http
+                .get(Uri.parse(const String.fromEnvironment('TOKEN_URL')));
+            if (answer.statusCode != 200) {
+              throw const EolasException('Your server gave no access token.');
+            }
             return answer.body.trim();
           },
         ),
@@ -73,22 +76,30 @@ class _ChatPageState extends State<ChatPage> {
         switch (event) {
           case TextChunk(:final delta):
             _show(answer += delta, replace: true);
-          case InputRequested(:final nodeKey, :final message, :final fields, wantsFiles: false):
+          case InputRequested(
+              :final nodeKey,
+              :final message,
+              :final fields,
+              wantsFiles: false
+            ):
             run.resume(nodeKey, await _ask(message, fields));
           default:
         }
       }
       final result = await run.done;
-      _show(result.ok ? result.finalOutput : 'Sorry, that went wrong.', replace: true);
+      _show(result.ok ? result.finalOutput : 'Sorry, that went wrong.',
+          replace: true);
     } on EolasException catch (error) {
-      debugPrint('$error'); // Written for you, not for the people who use your app.
+      debugPrint(
+          '$error'); // Written for you, not for the people who use your app.
       _show('Sorry, I can’t answer right now.', replace: true);
     }
     if (mounted) setState(() => _busy = false);
   }
 
   /// The form of a Human Input step.
-  Future<Map<String, String>> _ask(String message, List<Map<String, dynamic>> fields) async {
+  Future<Map<String, String>> _ask(
+      String message, List<Map<String, dynamic>> fields) async {
     final answers = {for (final field in fields) '${field['key']}': ''};
     if (!mounted) return answers;
     await showDialog<void>(
@@ -99,11 +110,16 @@ class _ChatPageState extends State<ChatPage> {
         content: Column(mainAxisSize: MainAxisSize.min, children: [
           for (final field in fields)
             TextField(
-              decoration: InputDecoration(labelText: '${field['label'] ?? field['key']}'),
+              decoration: InputDecoration(
+                  labelText: '${field['label'] ?? field['key']}'),
               onChanged: (text) => answers['${field['key']}'] = text,
             ),
         ]),
-        actions: [FilledButton(onPressed: () => Navigator.pop(context), child: const Text('Answer'))],
+        actions: [
+          FilledButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Answer'))
+        ],
       ),
     );
     return answers;
@@ -117,22 +133,29 @@ class _ChatPageState extends State<ChatPage> {
       body: SafeArea(
         child: Column(children: [
           Expanded(
-            child: ListView(reverse: true, padding: const EdgeInsets.all(16), children: [
-              for (final (:mine, :text) in _messages.reversed)
-                Align(
-                  alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
-                  child: Container(
-                    margin: const EdgeInsets.symmetric(vertical: 4),
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                    constraints: const BoxConstraints(maxWidth: 480),
-                    decoration: BoxDecoration(
-                      color: mine ? colors.primaryContainer : colors.surfaceContainerHighest,
-                      borderRadius: BorderRadius.circular(16),
+            child: ListView(
+                reverse: true,
+                padding: const EdgeInsets.all(16),
+                children: [
+                  for (final (:mine, :text) in _messages.reversed)
+                    Align(
+                      alignment:
+                          mine ? Alignment.centerRight : Alignment.centerLeft,
+                      child: Container(
+                        margin: const EdgeInsets.symmetric(vertical: 4),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 14, vertical: 10),
+                        constraints: const BoxConstraints(maxWidth: 480),
+                        decoration: BoxDecoration(
+                          color: mine
+                              ? colors.primaryContainer
+                              : colors.surfaceContainerHighest,
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: SelectableText(text),
+                      ),
                     ),
-                    child: SelectableText(text),
-                  ),
-                ),
-            ]),
+                ]),
           ),
           Padding(
             padding: const EdgeInsets.all(12),
@@ -141,11 +164,16 @@ class _ChatPageState extends State<ChatPage> {
                 child: TextField(
                   controller: _field,
                   onSubmitted: (_) => _send(),
-                  decoration: const InputDecoration(hintText: 'Write a message', border: OutlineInputBorder()),
+                  decoration: const InputDecoration(
+                      hintText: 'Write a message',
+                      border: OutlineInputBorder()),
                 ),
               ),
               const SizedBox(width: 8),
-              IconButton.filled(onPressed: _busy ? null : _send, tooltip: 'Send', icon: const Icon(Icons.send)),
+              IconButton.filled(
+                  onPressed: _busy ? null : _send,
+                  tooltip: 'Send',
+                  icon: const Icon(Icons.send)),
             ]),
           ),
         ]),

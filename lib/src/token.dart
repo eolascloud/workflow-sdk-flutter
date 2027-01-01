@@ -9,20 +9,27 @@ import 'package:crypto/crypto.dart';
 /// `allRuns: true` they see every run of the workflow: only for your own dashboards.
 /// [lifetime] is one second to one hour.
 String createAccessToken(String publicToken, String secret,
-    {Duration lifetime = const Duration(seconds: 60), bool allRuns = false, DateTime? now}) {
+    {Duration lifetime = const Duration(seconds: 60),
+    bool allRuns = false,
+    DateTime? now}) {
   if (publicToken.isEmpty || secret.isEmpty) {
     throw ArgumentError('The public token and the secret are required');
   }
   if (lifetime.inSeconds < 1 || lifetime.inSeconds > 3600) {
-    throw ArgumentError.value(lifetime, 'lifetime', 'Must be from one second to one hour');
+    throw ArgumentError.value(
+        lifetime, 'lifetime', 'Must be from one second to one hour');
   }
-  final expiry = (now ?? DateTime.now()).millisecondsSinceEpoch ~/ 1000 + lifetime.inSeconds;
-  final signature = hmacHex(secret, utf8.encode('$publicToken:$expiry${allRuns ? '' : ':own'}'));
+  final expiry = (now ?? DateTime.now()).millisecondsSinceEpoch ~/ 1000 +
+      lifetime.inSeconds;
+  final signature = hmacHex(
+      secret, utf8.encode('$publicToken:$expiry${allRuns ? '' : ':own'}'));
   return allRuns ? '$expiry.$signature' : '$expiry.own.$signature';
 }
 
 /// Whether [uri] is on eolas.cloud, where every connection is encrypted.
-bool isEolasCloud(Uri uri) => uri.host == 'eolas.cloud' || uri.host.endsWith('.eolas.cloud');
+bool isEolasCloud(Uri uri) =>
+    uri.host == 'eolas.cloud' || uri.host.endsWith('.eolas.cloud');
 
 /// HMAC-SHA256 as hexadecimal text.
-String hmacHex(String secret, List<int> message) => Hmac(sha256, utf8.encode(secret)).convert(message).toString();
+String hmacHex(String secret, List<int> message) =>
+    Hmac(sha256, utf8.encode(secret)).convert(message).toString();
